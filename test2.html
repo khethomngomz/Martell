@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Martell Mason · The Zenith of Prestige | Immersive Legacy Deck</title>
+  <!-- Tailwind + Fonts + GSAP for buttery animations -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(circle at 20% 30%, #03101B, #020A12);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    /* custom luxury gradient backgrounds */
+    .luxury-bg-dark {
+      background: radial-gradient(ellipse at 50% 30%, #0B1A2E, #02070E);
+    }
+    .martell-gold {
+      background: linear-gradient(125deg, #E9D484 0%, #CFB053 35%, #A87C2B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .gold-border-glow {
+      box-shadow: 0 0 12px rgba(207, 176, 83, 0.4), inset 0 0 8px rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+    }
+    .glass-master {
+      background: rgba(6, 20, 32, 0.35);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      transition: all 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+    }
+    .glass-master:hover {
+      border-color: rgba(212, 175, 55, 0.85);
+      background: rgba(6, 20, 32, 0.55);
+      box-shadow: 0 30px 45px -20px rgba(0,0,0,0.8), 0 0 0 1px rgba(212,175,55,0.3);
+      transform: translateY(-6px);
+    }
+    /* cinematic reveal */
+    .cinematic-reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 1s ease, transform 0.9s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+    .cinematic-reveal.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* image hover extravagance */
+    .img-lux {
+      transition: all 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+      filter: brightness(0.96) contrast(1.02);
+    }
+    .img-lux:hover {
+      transform: scale(1.04) translateY(-5px);
+      filter: brightness(1.08) contrast(1.06) drop-shadow(0 25px 20px rgba(0,0,0,0.4));
+      z-index: 30;
+    }
+    /* video frame luxury */
+    .video-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-radius: 2rem;
+    }
+    .video-wrapper::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 20% 30%, rgba(212,175,55,0.08) 0%, transparent 70%);
+      z-index: 2;
+    }
+    /* custom progress ring */
+    .progress-ring {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      z-index: 1000;
+      width: 50px;
+      height: 50px;
+    }
+    /* animated border glow */
+    @keyframes borderPulse {
+      0% { border-color: rgba(212, 175, 55, 0.3); box-shadow: 0 0 0 0 rgba(212,175,55,0.2);}
+      100% { border-color: rgba(212, 175, 55, 0.9); box-shadow: 0 0 20px 4px rgba(212,175,55,0.4);}
+    }
+    .pulse-gold {
+      animation: borderPulse 2.5s infinite alternate;
+    }
+    /* custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #020A12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4AF37;
+      border-radius: 10px;
+    }
+    /* gold sparkles */
+    .sparkle-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle at 20% 40%, rgba(212,175,55,0.08) 1px, transparent 1px);
+      background-size: 45px 45px;
+      z-index: 1;
+    }
+    /* unorthodox layout */
+    .diagonal-split {
+      clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+    }
+  </style>
+</head>
+<body class="text-white overflow-x-hidden">
+
+  <div class="sparkle-overlay"></div>
+  <!-- floating progress ring canvas -->
+  <canvas id="progressCanvas" class="progress-ring" width="50" height="50"></canvas>
+
+  <!-- background cinematic animated gradients -->
+  <div class="fixed inset-0 -z-10 opacity-50" style="background: radial-gradient(ellipse at 70% 20%, #0F2C42, #030B14);"></div>
+  <div class="fixed inset-0 -z-5 bg-[url('https://placehold.co/1920x1080/0A1928/FFFFFF?text=...')] bg-cover bg-fixed opacity-5 mix-blend-overlay"></div>
+
+  <!-- main content: full bleed storytelling deck (single page scroll, but each section feels like a "slide" with narrative) -->
+  <main class="relative z-10">
+    
+    <!-- SECTION 1: GRAND OPENER - COGNAC CATHEDRAL -->
+    <section class="min-h-screen flex flex-col justify-center relative overflow-hidden px-6 md:px-12 py-20">
+      <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-[#020A12] via-[#0A1C2C] to-[#00121F] opacity-90"></div>
+      <!-- floating gold dust -->
+      <div class="absolute inset-0 opacity-20" style="background: radial-gradient(circle at 30% 40%, #D4AF37 0.5px, transparent 1px); background-size: 35px 35px;"></div>
+      
+      <div class="relative z-10 max-w-7xl mx-auto w-full text-center md:text-left">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div class="cinematic-reveal" data-delay="0">
+            <div class="inline-flex items-center gap-2 bg-white/5 backdrop-blur-md px-5 py-2 rounded-full border border-[#D4AF37]/40 mb-6">
+              <i class="fas fa-crown text-[#D4AF37] text-xs"></i>
+              <span class="text-[10px] tracking-[0.3em] uppercase font-light">The Archives of Immortality</span>
+            </div>
+            <h1 class="font-serif-lux text-6xl md:text-8xl font-bold leading-[1.1] tracking-tight">
+              <span class="martell-gold">MARTELL</span><br>
+              <span class="text-white/90 text-5xl md:text-7xl italic font-light">MASON</span>
+            </h1>
+            <div class="w-24 h-[2px] bg-gradient-to-r from-[#D4AF37] to-transparent my-8"></div>
+            <p class="text-white/60 text-lg max-w-lg font-light leading-relaxed">Where liquid gold meets immortal craftsmanship. A soirée that rewrote the lexicon of opulence — for those who command the extraordinary.</p>
+            <div class="flex flex-wrap gap-4 mt-8">
+              <div class="glass-master px-6 py-2 rounded-full text-xs tracking-widest"><i class="fas fa-champagne-glasses mr-2 text-[#D4AF37]"></i> 360° Prestige</div>
+              <div class="glass-master px-6 py-2 rounded-full text-xs tracking-widest"><i class="fas fa-gem mr-2 text-[#D4AF37]"></i> 2000+ Visionaries</div>
+              <div class="glass-master px-6 py-2 rounded-full text-xs tracking-widest"><i class="fas fa-car-side mr-2 text-[#D4AF37]"></i> 70+ Hypercars</div>
+            </div>
+          </div>
+          <div class="relative group cinematic-reveal" data-delay="0.2">
+            <div class="rounded-3xl overflow-hidden glass-master p-2">
+              <img src="https://placehold.co/800x1000/102433/D4AF37?text=MARTELL+XO+INFINITY+LOUNGE" class="w-full h-auto rounded-2xl img-lux" alt="Martell Signature Moment">
+            </div>
+            <div class="absolute -bottom-6 -right-6 w-28 h-28 bg-[#D4AF37]/20 blur-3xl rounded-full -z-10"></div>
+          </div>
+        </div>
+      </div>
+      <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+        <i class="fas fa-chevron-down text-[#D4AF37]/60 text-xl"></i>
+      </div>
+    </section>
+
+    <!-- SECTION 2: UNORTHODOX GALLERY - LIQUID GOLD & CHAMPAGNE SUPERNOVA (asymmetrical masterpiece) -->
+    <section class="min-h-screen py-24 px-6 md:px-12 relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-t from-[#030E17] via-[#0B1F30] to-[#04131F]"></div>
+      <div class="relative z-10 max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+          <span class="text-[#D4AF37] text-xs tracking-[0.4em]">THE DECADENCE ARCHIVE</span>
+          <h2 class="font-serif-lux text-5xl md:text-6xl font-bold mt-2">Cognac rituals & <span class="martell-gold">Champagne supernovae</span></h2>
+          <div class="w-24 h-[1px] bg-[#D4AF37] mx-auto mt-4"></div>
+        </div>
+
+        <!-- avant-garde gallery grid : broken shapes & overlapping -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 auto-rows-[280px]">
+          <!-- colossal video moment -->
+          <div class="md:col-span-7 md:row-span-2 relative rounded-3xl overflow-hidden glass-master group">
+            <video class="w-full h-full object-cover absolute inset-0" autoplay muted loop playsinline>
+              <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent z-10"></div>
+            <div class="absolute bottom-5 left-6 z-20">
+              <div class="flex gap-2 text-xs bg-black/40 backdrop-blur-md px-3 py-1 rounded-full w-fit"><i class="fas fa-play text-[#D4AF37]"></i> Cristal · Armand de Brignac · Krug</div>
+              <p class="text-sm font-serif mt-2">The golden cascade — 12 ft champagne tower illuminated by Swarovski</p>
+            </div>
+          </div>
+          <!-- decadent cognac portrait -->
+          <div class="md:col-span-5 relative rounded-3xl overflow-hidden glass-master h-full">
+            <img src="https://placehold.co/800x1000/102433/D4AF37?text=XO+HORS+D'AGE+INFUSION" class="w-full h-full object-cover img-lux">
+            <div class="absolute top-4 right-4 bg-black/50 backdrop-blur rounded-full p-2"><i class="fas fa-wine-bottle text-[#D4AF37]"></i></div>
+          </div>
+          <!-- Ice luge + Gold leaf -->
+          <div class="md:col-span-4 relative rounded-3xl overflow-hidden glass-master">
+            <img src="https://placehold.co/600x500/102433/D4AF37?text=24K+GOLD+ICE+LUGE" class="w-full h-full object-cover img-lux">
+            <div class="absolute bottom-2 left-2 bg-black/40 backdrop-blur-sm px-2 py-1 rounded text-[10px]">Liquid Gold Experience</div>
+          </div>
+          <!-- live jazz + cigar lounge -->
+          <div class="md:col-span-5 relative rounded-3xl overflow-hidden glass-master">
+            <img src="https://placehold.co/700x500/102433/D4AF37?text=JAZZ+QUINTET+&+COGNAC+PAIRING" class="w-full h-full object-cover img-lux">
+            <div class="absolute inset-0 flex items-end p-4 bg-gradient-to-t from-black/80 to-transparent">
+              <span class="text-xs tracking-wider"><i class="fas fa-music text-[#D4AF37]"></i> Live at Martell Lounge</span>
+            </div>
+          </div>
+          <!-- caviar & pearls -->
+          <div class="md:col-span-3 relative rounded-3xl overflow-hidden glass-master">
+            <img src="https://placehold.co/500x500/102433/D4AF37?text=CAVIAR+BAR+STURGEON" class="w-full h-full object-cover img-lux">
+          </div>
+        </div>
+        <div class="flex justify-center gap-8 mt-12 flex-wrap">
+          <div class="flex items-center gap-2"><i class="fas fa-chart-line text-[#D4AF37]"></i><span class="text-xs">87% of attendees rated "most extravagant event of decade"</span></div>
+          <div class="flex items-center gap-2"><i class="fas fa-champagne-glasses text-[#D4AF37]"></i><span class="text-xs">450+ bottles of Louis XIII cognac</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HYPERCAR HAUTE COUTURE - SHOWSTOPPER (diagonal, video wall, immersive) -->
+    <section class="min-h-screen py-24 px-6 md:px-12 relative overflow-hidden diagonal-split">
+      <div class="absolute inset-0 bg-[#04131D]"></div>
+      <div class="relative z-10 max-w-7xl mx-auto">
+        <div class="flex flex-wrap justify-between items-end mb-12 border-b border-[#D4AF37]/20 pb-6">
+          <div>
+            <p class="text-[#D4AF37] text-sm tracking-[0.3em]">AUTOMOTIVE · ARTISTRY</p>
+            <h2 class="font-serif-lux text-4xl md:text-6xl font-bold mt-1">When horsepower <span class="martell-gold">wears couture</span></h2>
+          </div>
+          <i class="fas fa-car-side text-5xl text-[#D4AF37]/30"></i>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Main video supercar parade (wide) -->
+          <div class="lg:col-span-2 rounded-3xl overflow-hidden glass-master group relative h-[420px]">
+            <video class="w-full h-full object-cover" autoplay muted loop playsinline>
+              <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+            <div class="absolute bottom-6 left-6 z-10">
+              <div class="flex gap-2 text-[10px] bg-black/60 backdrop-blur rounded-full px-3 py-1 w-fit"><i class="fas fa-crown"></i> Ferrari SF90 XX · Lamborghini Revuelto · Bugatti Mistral</div>
+            </div>
+          </div>
+          <!-- Right side dynamic triple hover gallery -->
+          <div class="flex flex-col gap-5">
+            <div class="rounded-2xl overflow-hidden glass-master h-32 group">
+              <img src="https://placehold.co/600x400/102433/D4AF37?text=ROLLS+ROYCE+SPECTRE+BLACK+BADGE" class="w-full h-full object-cover img-lux">
+            </div>
+            <div class="rounded-2xl overflow-hidden glass-master h-32 group">
+              <img src="https://placehold.co/600x400/102433/D4AF37?text=PORSCHE+911+DAKAR+GOLD+EDITION" class="w-full h-full object-cover img-lux">
+            </div>
+            <div class="rounded-2xl overflow-hidden glass-master h-32 group">
+              <img src="https://placehold.co/600x400/102433/D4AF37?text=MERCEDES+MAYBACH+VISION+6" class="w-full h-full object-cover img-lux">
+            </div>
+          </div>
+        </div>
+
+        <!-- Fashion row - Haute couture on runway with hover animations -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-5 mt-10">
+          <div class="rounded-xl overflow-hidden glass-master relative h-52 group">
+            <img src="https://placehold.co/500x600/102433/D4AF37?text=COUTURE+GOWN+DIAMOND+THREAD" class="w-full h-full object-cover img-lux">
+            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black p-2 text-center text-[9px] tracking-wider">Schiaparelli × Martell</div>
+          </div>
+          <div class="rounded-xl overflow-hidden glass-master relative h-52 group">
+            <img src="https://placehold.co/500x600/102433/D4AF37?text=MENSWEAR+VELVET+TAILS" class="w-full h-full object-cover img-lux">
+          </div>
+          <div class="rounded-xl overflow-hidden glass-master relative h-52 group">
+            <img src="https://placehold.co/500x600/102433/D4AF37?text=JEWELRY+BY+GRAFF" class="w-full h-full object-cover img-lux">
+          </div>
+          <div class="rounded-xl overflow-hidden glass-master relative h-52 group">
+            <img src="https://placehold.co/500x600/102433/D4AF37?text=VIP+RED+CARPET+MOMENTS" class="w-full h-full object-cover img-lux">
+          </div>
+        </div>
+        <div class="text-center text-[10px] text-white/40 mt-8 tracking-widest">✦ The Concorso d’Eleganza Martell Mason – where fashion & horsepower converge ✦</div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: GRAND FINALE - CINEMATIC AFTERMOVIE + 3D GLASS GALLERY -->
+    <section class="min-h-screen py-24 px-6 md:px-12 relative">
+      <div class="absolute inset-0 bg-[#01080F]"></div>
+      <div class="relative z-10 max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+          <div class="inline-flex items-center gap-2 bg-white/5 backdrop-blur-sm px-4 py-1 rounded-full border border-[#D4AF37]/50 mb-4">
+            <i class="fas fa-film text-[#D4AF37] text-xs"></i>
+            <span class="text-[10px] tracking-[0.2em]">THE AFTERMOVIE · ETERNALIZED</span>
+          </div>
+          <h2 class="font-serif-lux text-5xl md:text-7xl font-bold"><span class="martell-gold">Chronicles</span> of Immortals</h2>
+          <div class="w-32 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent mx-auto my-5"></div>
+        </div>
+
+        <!-- hero cinematic recap video -->
+        <div class="rounded-3xl overflow-hidden glass-master group relative mb-14 h-[460px] md:h-[520px]">
+          <video class="w-full h-full object-cover" autoplay muted loop playsinline>
+            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+          </video>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-8">
+            <div class="max-w-2xl">
+              <div class="flex gap-3 mb-3">
+                <span class="bg-[#D4AF37]/30 backdrop-blur-md px-3 py-1 rounded-full text-[10px]">✦ 2000+ global elite</span>
+                <span class="bg-[#D4AF37]/30 backdrop-blur-md px-3 py-1 rounded-full text-[10px]">✦ 8 headline acts: John Legend, Black Coffee</span>
+                <span class="bg-[#D4AF37]/30 backdrop-blur-md px-3 py-1 rounded-full text-[10px]">✦ 360° pyro & drone show</span>
+              </div>
+              <p class="text-white text-lg md:text-xl font-serif italic">“An unforgettable symphony of gold, carbon fiber, and centuries-old cognac. Martell Mason redefined the meaning of legacy.” — Forbes</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- final gallery mosaic : polaroid-style memories -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="rounded-2xl overflow-hidden glass-master group h-56 relative">
+            <img src="https://placehold.co/500x500/102433/D4AF37?text=AFTERPARTY+ECSTASY" class="w-full h-full object-cover img-lux">
+          </div>
+          <div class="rounded-2xl overflow-hidden glass-master group h-56 relative md:mt-8">
+            <img src="https://placehold.co/500x500/102433/D4AF37?text=COGNAC+CEREMONY+GRAND+MASTER" class="w-full h-full object-cover img-lux">
+          </div>
+          <div class="rounded-2xl overflow-hidden glass-master group h-56 relative">
+            <img src="https://placehold.co/500x500/102433/D4AF37?text=DRONE+LIGHT+SPECTACLE" class="w-full h-full object-cover img-lux">
+          </div>
+          <div class="rounded-2xl overflow-hidden glass-master group h-56 relative md:-mt-8">
+            <img src="https://placehold.co/500x500/102433/D4AF37?text=FIREWORKS+GRAND+FINALE" class="w-full h-full object-cover img-lux">
+          </div>
+        </div>
+
+        <div class="mt-14 text-center">
+          <div class="inline-flex flex-col items-center gap-2">
+            <a href="#" class="inline-flex gap-4 border border-[#D4AF37] px-8 py-3 rounded-full text-xs tracking-[0.2em] hover:bg-[#D4AF37]/10 transition-all duration-500 backdrop-blur-sm"><span>EXPLORE FULL ARCHIVE</span> <i class="fas fa-arrow-right text-[#D4AF37]"></i></a>
+            <p class="text-[9px] text-white/30 mt-6">© Martell Mason Estate — Where Prestige Breathes Eternity</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating navigation compass (unorthodox) -->
+  <div class="fixed bottom-8 right-8 z-50 flex gap-2">
+    <button id="scrollTopBtn" class="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-[#D4AF37]/50 text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-all"><i class="fas fa-arrow-up text-xs"></i></button>
+  </div>
+
+  <script>
+    // cinematic reveal on scroll using Intersection Observer
+    const revealElements = document.querySelectorAll('.cinematic-reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+        }
+      });
+    }, { threshold: 0.2, rootMargin: "0px 0px -60px 0px" });
+    revealElements.forEach(el => observer.observe(el));
+    // manually force first reveal
+    setTimeout(() => {
+      document.querySelectorAll('.cinematic-reveal').forEach(el => {
+        if (el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add('revealed');
+      });
+    }, 200);
+    
+    // smooth scroll to top button
+    document.getElementById('scrollTopBtn')?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    // progress ring (circular scroll indicator)
+    const canvas = document.getElementById('progressCanvas');
+    const ctx = canvas.getContext('2d');
+    function drawProgress(percent) {
+      const size = 50, center = 25, radius = 22;
+      ctx.clearRect(0, 0, size, size);
+      ctx.beginPath();
+      ctx.arc(center, center, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(212,175,55,0.25)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.beginPath();
+      const endAngle = -Math.PI / 2 + (percent * Math.PI * 2);
+      ctx.arc(center, center, radius, -Math.PI / 2, endAngle);
+      ctx.strokeStyle = '#D4AF37';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      // inner dot
+      ctx.fillStyle = '#D4AF37';
+      ctx.beginPath();
+      ctx.arc(center, center, 3, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    window.addEventListener('scroll', () => {
+      const winScroll = document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - window.innerHeight;
+      const scrolled = (winScroll / height);
+      drawProgress(scrolled);
+    });
+    drawProgress(0);
+    
+    // GSAP parallax effect on hover for glass cards and luxury images
+    const cards = document.querySelectorAll('.glass-master');
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / 25;
+        const rotateY = (centerX - x) / 25;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+    });
+    
+    // autoplay video fix
+    document.querySelectorAll('video').forEach(v => v.play().catch(e => console.log("play blocked")));
+    
+    // additional gold shimmer on scroll
+    window.addEventListener('load', () => {
+      gsap.fromTo('.martell-gold', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.2, ease: "power3.out" });
+    });
+  </script>
+</body>
+</html>

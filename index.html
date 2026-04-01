@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Martell Mason · Legacy of Prestige</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --gold: #D4AF37;
+  --gold-light: #F5E7B2;
+  --gold-deep: #A67C1A;
+  --navy: #020D1A;
+  --navy-mid: #071828;
+  --navy-light: #0D2540;
+  --martell-blue: #0A3060;
+  --martell-accent: #1255A0;
+  --white-glow: rgba(255,255,255,0.06);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: var(--navy);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ─── ANIMATED STARFIELD CANVAS ─── */
+#starfield { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+/* ─── LUXURY GRAIN ─── */
+.grain {
+  position:fixed; inset:0; z-index:1; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:.5; mix-blend-mode:overlay;
+}
+
+/* ─── GOLD TEXT ─── */
+.gt {
+  background: linear-gradient(135deg, #F5E7B2 0%, #D4AF37 40%, #A67C1A 70%, #F5E7B2 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  background-size:200% 200%;
+  animation: goldShift 6s ease infinite;
+}
+@keyframes goldShift {
+  0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+}
+
+/* ─── SLIDES ─── */
+.slide {
+  position:absolute; inset:0;
+  opacity:0; visibility:hidden;
+  transition: opacity 1s cubic-bezier(0.4,0,0.2,1), transform 1s cubic-bezier(0.4,0,0.2,1);
+  transform: scale(0.97) translateY(12px);
+  overflow-y:auto; overflow-x:hidden;
+  scrollbar-width:thin; scrollbar-color: #D4AF37 #020D1A;
+  z-index:2;
+}
+.slide.active { opacity:1; visibility:visible; transform:scale(1) translateY(0); z-index:10; }
+.slide::-webkit-scrollbar { width:3px; }
+.slide::-webkit-scrollbar-thumb { background:#D4AF37; border-radius:10px; }
+
+/* ─── GLASS MORPHISM CARDS ─── */
+.glass {
+  background: linear-gradient(135deg, rgba(13,37,64,0.55) 0%, rgba(7,24,40,0.7) 100%);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(212,175,55,0.18);
+  transition: all 0.55s cubic-bezier(0.2,0.9,0.4,1.1);
+}
+.glass:hover {
+  border-color: rgba(212,175,55,0.65);
+  background: linear-gradient(135deg, rgba(18,85,160,0.25) 0%, rgba(13,37,64,0.75) 100%);
+  transform: translateY(-8px) scale(1.015);
+  box-shadow: 0 32px 60px -20px rgba(0,0,0,0.7), 0 0 0 1px rgba(212,175,55,0.15), 0 0 40px rgba(212,175,55,0.07);
+}
+
+/* ─── IMAGE CONTAINERS ─── */
+.imgbox {
+  position:relative; overflow:hidden; border-radius:16px;
+  transition: all 0.6s cubic-bezier(0.2,0.9,0.4,1.1);
+}
+.imgbox img, .imgbox video {
+  width:100%; height:100%; object-fit:cover;
+  transition: transform 0.9s cubic-bezier(0.2,0.9,0.4,1.1), filter 0.5s;
+}
+.imgbox:hover img, .imgbox:hover video { transform:scale(1.08); filter:brightness(1.1) contrast(1.04); }
+.imgbox::before {
+  content:''; position:absolute; inset:0; z-index:2;
+  background: linear-gradient(135deg, transparent 40%, rgba(212,175,55,0.04) 100%);
+  opacity:0; transition: opacity 0.5s;
+}
+.imgbox:hover::before { opacity:1; }
+
+/* ─── GOLD SHIMMER LINE ─── */
+.divider {
+  height:1px; width:100%;
+  background: linear-gradient(90deg, transparent, #D4AF37, rgba(245,231,178,0.7), #D4AF37, transparent);
+}
+
+/* ─── CORNER ORNAMENTS ─── */
+.orn { position:fixed; width:50px; height:50px; border-color:rgba(212,175,55,0.35); border-style:solid; pointer-events:none; z-index:100; }
+.orn-tl { top:20px; left:20px; border-width:1px 0 0 1px; }
+.orn-tr { top:20px; right:20px; border-width:1px 1px 0 0; }
+.orn-bl { bottom:20px; left:20px; border-width:0 0 1px 1px; }
+.orn-br { bottom:20px; right:20px; border-width:0 1px 1px 0; }
+
+/* ─── PROGRESS ─── */
+#pbar {
+  position:fixed; top:0; left:0; height:2px; z-index:9999;
+  background: linear-gradient(90deg, #071828, #A67C1A, #D4AF37, #F5E7B2, #D4AF37, #1255A0);
+  background-size:300% 100%; animation: barShift 4s linear infinite;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 12px rgba(212,175,55,0.5);
+}
+@keyframes barShift { 0%{background-position:0%} 100%{background-position:300%} }
+
+/* ─── PARTICLE ─── */
+@keyframes floatUp {
+  0%{transform:translateY(0) rotate(0deg); opacity:0.8;}
+  100%{transform:translateY(-120vh) rotate(720deg); opacity:0;}
+}
+
+/* ─── STAT PILLS ─── */
+.statpill {
+  display:inline-flex; align-items:center; gap:8px;
+  background: linear-gradient(135deg, rgba(18,85,160,0.3) 0%, rgba(10,48,96,0.4) 100%);
+  border:1px solid rgba(212,175,55,0.25); border-radius:100px;
+  padding:8px 18px; font-size:11px; letter-spacing:0.1em; color:rgba(255,255,255,0.85);
+  backdrop-filter:blur(10px);
+  transition: all 0.4s;
+}
+.statpill:hover {
+  border-color:rgba(212,175,55,0.6); background:rgba(212,175,55,0.12);
+  transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,0.4);
+}
+.statpill i { color:#D4AF37; font-size:12px; }
+
+/* ─── BUTTON ─── */
+.btn-gold {
+  display:inline-flex; align-items:center; gap:10px;
+  border:1px solid #D4AF37; border-radius:100px;
+  padding:12px 32px; font-size:10px; letter-spacing:0.25em; text-transform:uppercase;
+  color:#D4AF37; cursor:pointer; text-decoration:none;
+  background: linear-gradient(135deg, rgba(212,175,55,0.05) 0%, transparent 100%);
+  transition:all 0.5s cubic-bezier(0.2,0.9,0.4,1.1);
+  position:relative; overflow:hidden;
+}
+.btn-gold::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg, rgba(212,175,55,0.15) 0%, transparent 100%);
+  transform:translateX(-100%); transition:transform 0.5s;
+}
+.btn-gold:hover::before { transform:translateX(0); }
+.btn-gold:hover { box-shadow:0 0 30px rgba(212,175,55,0.2), 0 8px 24px rgba(0,0,0,0.4); transform:translateY(-2px); }
+
+/* ─── NAV ─── */
+.navdot {
+  width:6px; height:6px; border-radius:100px; background:rgba(255,255,255,0.2);
+  cursor:pointer; transition:all 0.4s; border:1px solid transparent;
+}
+.navdot.on { width:24px; background:#D4AF37; border-color:#D4AF37; box-shadow:0 0 10px rgba(212,175,55,0.5); }
+
+/* ─── HOVER LABEL ─── */
+.hlabel {
+  position:absolute; bottom:0; left:0; right:0; z-index:5;
+  background:linear-gradient(to top, rgba(2,13,26,0.92) 0%, transparent 100%);
+  padding:32px 16px 14px; transform:translateY(10px); opacity:0;
+  transition:all 0.45s; font-size:10px; letter-spacing:0.15em;
+}
+.imgbox:hover .hlabel { transform:translateY(0); opacity:1; }
+
+/* ─── GOLD DOT GRID ─── */
+.dotgrid {
+  background-image: radial-gradient(circle, rgba(212,175,55,0.07) 1px, transparent 1px);
+  background-size:32px 32px;
+}
+
+/* ─── ANIMATED BORDER ─── */
+@keyframes borderGlow {
+  0%,100%{box-shadow:0 0 20px rgba(212,175,55,0.1);}
+  50%{box-shadow:0 0 40px rgba(212,175,55,0.25), 0 0 80px rgba(18,85,160,0.15);}
+}
+.animate-border { animation:borderGlow 4s ease infinite; }
+
+/* ─── FLOATING BADGE ─── */
+.fbadge {
+  position:absolute; z-index:6;
+  background:linear-gradient(135deg,rgba(2,13,26,0.8) 0%,rgba(7,24,40,0.9) 100%);
+  backdrop-filter:blur(12px); border:1px solid rgba(212,175,55,0.3);
+  border-radius:100px; padding:5px 14px; font-size:9px; letter-spacing:0.2em;
+  color:rgba(255,255,255,0.75); white-space:nowrap;
+  transition:all 0.4s;
+}
+.imgbox:hover .fbadge { border-color:rgba(212,175,55,0.7); color:#fff; }
+
+/* ─── FULL BG GRADIENT SLIDES ─── */
+.bg1 { background: radial-gradient(ellipse at 20% 60%, rgba(18,85,160,0.12) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(212,175,55,0.06) 0%, transparent 50%), linear-gradient(160deg, #020D1A 0%, #071828 50%, #020B18 100%); }
+.bg2 { background: radial-gradient(ellipse at 70% 30%, rgba(10,48,96,0.2) 0%, transparent 60%), radial-gradient(ellipse at 20% 80%, rgba(212,175,55,0.07) 0%, transparent 50%), linear-gradient(200deg, #020A14 0%, #071828 40%, #030E1C 100%); }
+.bg3 { background: radial-gradient(ellipse at 50% 0%, rgba(18,85,160,0.15) 0%, transparent 60%), linear-gradient(180deg, #020D1A 0%, #061525 60%, #020A14 100%); }
+.bg4 { background: radial-gradient(ellipse at 50% 40%, rgba(212,175,55,0.08) 0%, transparent 60%), radial-gradient(ellipse at 0% 100%, rgba(10,48,96,0.2) 0%, transparent 50%), linear-gradient(135deg, #020C18 0%, #071828 100%); }
+
+/* ─── EYEBROW ─── */
+.eyebrow {
+  display:inline-flex; align-items:center; gap:10px;
+  font-size:9px; letter-spacing:0.4em; text-transform:uppercase; color:#D4AF37;
+}
+.eyebrow::before, .eyebrow::after {
+  content:''; display:block; height:1px; width:24px;
+  background:linear-gradient(90deg, transparent, #D4AF37);
+}
+.eyebrow::after { background:linear-gradient(90deg, #D4AF37, transparent); }
+
+/* ─── SECTION NUMBER ─── */
+.secnum {
+  font-family:'Cormorant Garamond',serif; font-size:120px; font-weight:700; line-height:1;
+  color:rgba(212,175,55,0.04); position:absolute; right:0; top:-20px;
+  letter-spacing:-0.05em; pointer-events:none; user-select:none;
+}
+
+/* ─── REVEAL ANIM ─── */
+@keyframes slideUp {
+  from{opacity:0; transform:translateY(30px);}
+  to{opacity:1; transform:translateY(0);}
+}
+.reveal { animation:slideUp 0.8s cubic-bezier(0.2,0.9,0.4,1.1) both; }
+.d1{animation-delay:0.1s} .d2{animation-delay:0.2s} .d3{animation-delay:0.3s} .d4{animation-delay:0.4s} .d5{animation-delay:0.5s} .d6{animation-delay:0.6s}
+
+/* ─── LUXURY DIVIDER ─── */
+.lux-div {
+  display:flex; align-items:center; gap:12px;
+  color:rgba(212,175,55,0.4); font-size:8px; letter-spacing:0.4em;
+}
+.lux-div::before, .lux-div::after {
+  content:''; flex:1; height:1px;
+  background:linear-gradient(90deg, transparent, rgba(212,175,55,0.3));
+}
+.lux-div::after { background:linear-gradient(90deg, rgba(212,175,55,0.3), transparent); }
+
+/* ─── VIDEO FRAME ─── */
+.vid-frame {
+  position:absolute; inset:0;
+  background:linear-gradient(135deg, rgba(18,85,160,0.2) 0%, rgba(212,175,55,0.05) 100%);
+}
+.vid-play {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:60px; height:60px; border-radius:50%;
+  border:1.5px solid rgba(212,175,55,0.6); background:rgba(2,13,26,0.5);
+  backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center;
+  transition:all 0.4s; z-index:5;
+}
+.imgbox:hover .vid-play {
+  border-color:#D4AF37; background:rgba(212,175,55,0.15);
+  transform:translate(-50%,-50%) scale(1.1);
+  box-shadow:0 0 30px rgba(212,175,55,0.3);
+}
+.vid-play i { color:#D4AF37; font-size:14px; margin-left:3px; }
+
+/* ─── FONT SERIF ─── */
+.fs { font-family:'Cormorant Garamond',serif; }
+</style>
+</head>
+<body>
+
+<!-- STARFIELD -->
+<canvas id="starfield"></canvas>
+<div class="grain"></div>
+
+<!-- PROGRESS BAR -->
+<div id="pbar" style="width:25%"></div>
+
+<!-- CORNER ORNAMENTS -->
+<div class="orn orn-tl"></div>
+<div class="orn orn-tr"></div>
+<div class="orn orn-bl"></div>
+<div class="orn orn-br"></div>
+
+<!-- BRAND STRIP -->
+<div style="position:fixed;top:0;left:0;right:0;height:56px;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 72px;background:linear-gradient(180deg,rgba(2,13,26,0.9) 0%,transparent 100%);">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <i class="fas fa-crown" style="color:#D4AF37;font-size:11px;"></i>
+    <span style="font-size:9px;letter-spacing:0.4em;color:rgba(255,255,255,0.5);">MARTELL MASON · L'ARCHIVES · MMXXIV</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span id="slideCounter" style="font-size:9px;letter-spacing:0.3em;color:rgba(255,255,255,0.35);font-variant-numeric:tabular-nums;">01 / 04</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!--  SLIDE 1 · CINEMATIC ENTRY                   -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="slide active bg1 dotgrid" id="slide1">
+  <div style="max-width:1360px;margin:0 auto;padding:80px 48px 60px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:40px;position:relative;">
+    <div class="secnum">01</div>
+
+    <!-- HERO TEXT -->
+    <div class="reveal d1" style="text-align:center;position:relative;z-index:2;">
+      <div class="eyebrow" style="justify-content:center;margin-bottom:24px;">The Cognac Archives · An Evening of Legacy</div>
+      <h1 class="fs gt" style="font-size:clamp(52px,7vw,96px);font-weight:700;letter-spacing:-0.02em;line-height:0.95;margin-bottom:10px;">
+        MARTELL MASON
+      </h1>
+      <p class="fs" style="font-size:clamp(22px,3vw,38px);font-style:italic;color:rgba(255,255,255,0.7);font-weight:300;letter-spacing:0.05em;margin-bottom:28px;">Legacy of Opulence</p>
+      <div class="divider" style="max-width:300px;margin:0 auto 24px;"></div>
+      <p style="font-size:10px;letter-spacing:0.3em;color:rgba(255,255,255,0.35);">WHERE PRESTIGE MEETS ETERNITY · JOHANNESBURG · MMXXIV</p>
+    </div>
+
+    <!-- GALLERY MOSAIC -->
+    <div class="reveal d2" style="display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:260px 200px;gap:14px;">
+
+      <!-- HERO SPAN: Cognac cellar portrait -->
+      <div class="imgbox glass animate-border" style="grid-row:1/3;border-radius:20px;">
+        <img src="asets/1.jpg" alt="Cognac Cellar">
+        <div class="hlabel" style="opacity:1;transform:translateY(0);background:linear-gradient(to top,rgba(2,13,26,0.95) 0%,transparent 100%);">
+          <p class="gt" style="font-size:9px;letter-spacing:0.25em;">✦ RARE CASK SELECTION · XO LA QUINTESSENCE ✦</p>
+        </div>
+        <div class="fbadge" style="top:14px;left:14px;"><i class="fas fa-wine-bottle" style="color:#D4AF37;font-size:8px;"></i> Hors d'Âge Reserve</div>
+      </div>
+
+      <!-- Champagne tower -->
+      <div class="imgbox glass" style="border-radius:16px;">
+        <img src="asets/36.jpg" alt="Champagne Tower">
+        <div class="hlabel"><i class="fas fa-glass-cheers" style="color:#D4AF37;font-size:9px;"></i> Ace of Spades</div>
+        <div class="fbadge" style="bottom:44px;right:10px;"><i class="fas fa-star" style="color:#D4AF37;font-size:7px;"></i> 300+ Magnums</div>
+      </div>
+
+      <!-- Supercar -->
+      <div class="imgbox glass" style="border-radius:16px;">
+        <img src="https://placehold.co/600x420/071828/D4AF37?text=ROLLS+ROYCE%0ASPECTRE+BLACK+BADGE" alt="Rolls Royce">
+        <div class="hlabel"><i class="fas fa-car" style="color:#D4AF37;font-size:9px;"></i> Black Badge Spectre</div>
+      </div>
+
+      <!-- Jazz performance -->
+      <div class="imgbox glass" style="border-radius:16px;">
+        <img src="https://placehold.co/600x360/071828/D4AF37?text=LIVE+JAZZ+QUARTET%0AMARTELL+LOUNGE" alt="Jazz">
+        <div class="hlabel"><i class="fas fa-music" style="color:#D4AF37;font-size:9px;"></i> Jazz & Soul</div>
+      </div>
+
+      <!-- VIDEO highlight -->
+      <div class="imgbox glass" style="border-radius:16px;">
+        <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;">
+          <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+        </video>
+        <div class="vid-frame"></div>
+        <div class="vid-play"><i class="fas fa-play"></i></div>
+        <div class="fbadge" style="bottom:10px;left:10px;">✦ PAST EVENT REEL ✦</div>
+      </div>
+    </div>
+
+    <!-- STATS ROW -->
+    <div class="reveal d3" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <div class="statpill"><i class="fas fa-users"></i>2,000+ Elite Guests</div>
+      <div class="statpill"><i class="fas fa-champagne-glasses"></i>Armand de Brignac · Cristal</div>
+      <div class="statpill"><i class="fas fa-car"></i>50+ Exotics Showcased</div>
+      <div class="statpill"><i class="fas fa-music"></i>8 Headline Performances</div>
+      <div class="statpill"><i class="fas fa-crown"></i>Cognac Connoisseurs Club</div>
+    </div>
+
+    <div class="reveal d4" style="text-align:center;">
+      <div style="font-size:9px;letter-spacing:0.3em;color:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;gap:12px;">
+        <i class="fas fa-chevron-down" style="color:#D4AF37;animation:bounce 2s ease infinite;"></i>
+        JOURNEY THROUGH PRESTIGE · SWIPE OR ARROW KEYS
+        <i class="fas fa-chevron-down" style="color:#D4AF37;animation:bounce 2s ease infinite 0.3s;"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!--  SLIDE 2 · COGNAC & CHAMPAGNE RITUALS        -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="slide bg2" id="slide2">
+  <div style="max-width:1360px;margin:0 auto;padding:80px 48px 60px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:32px;position:relative;">
+    <div class="secnum">02</div>
+
+    <!-- HEADER -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
+      <div>
+        <div class="eyebrow" style="margin-bottom:12px;">Le Savoir-Faire · The Art of The Pour</div>
+        <h2 class="fs" style="font-size:clamp(36px,5vw,64px);font-weight:600;line-height:1.05;">
+          <span class="gt">Cognac rituals</span><br>
+          <span style="color:rgba(255,255,255,0.6);font-style:italic;font-size:0.7em;font-weight:300;">&amp; champagne decadence</span>
+        </h2>
+      </div>
+      <div class="glass" style="padding:14px 20px;border-radius:16px;text-align:right;">
+        <p style="font-size:9px;letter-spacing:0.2em;color:#D4AF37;">MARTELL MASON</p>
+        <p style="font-size:8px;letter-spacing:0.15em;color:rgba(255,255,255,0.4);margin-top:3px;">SIGNATURE COLLECTION</p>
+      </div>
+    </div>
+
+    <!-- MASONRY GRID -->
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:320px 240px;gap:14px;">
+
+      <!-- BIG CHAMPAGNE MOMENT -->
+      <div class="imgbox glass animate-border" style="grid-row:1/3;border-radius:20px;">
+        <img src="https://placehold.co/900x900/071828/D4AF37?text=DOM+PÉRIGNON+%0ACHAMPAGNE+PYRAMID%0A%26+CAVIAR+TOWER" alt="Champagne Moment">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(2,13,26,0.95) 20%,transparent 70%);z-index:3;"></div>
+        <div style="position:absolute;bottom:20px;left:20px;right:20px;z-index:4;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <i class="fas fa-glass-cheers" style="color:#D4AF37;font-size:20px;"></i>
+            <span class="fs gt" style="font-size:22px;font-weight:500;">Armand de Brignac</span>
+          </div>
+          <p style="font-size:10px;color:rgba(255,255,255,0.6);letter-spacing:0.1em;">Cristal magnum shower · curated by Michelin sommeliers</p>
+          <div class="divider" style="margin-top:12px;opacity:0.4;"></div>
+        </div>
+      </div>
+
+      <!-- COGNAC TASTING -->
+      <div class="imgbox glass" style="border-radius:16px;">
+        <img src="https://placehold.co/700x420/071828/D4AF37?text=MARTELL+XO+%0ALA+QUINTESSENCE+CASK" alt="Cognac">
+        <div class="hlabel"><i class="fas fa-wine-glass-alt" style="color:#D4AF37;font-size:9px;"></i> XO · Hors d'Âge · Grande Champagne</div>
+        <div class="fbadge" style="top:12px;right:12px;">Rare Cask · 1982</div>
+      </div>
+
+      <!-- ICE LUGE VIDEO -->
+      <div class="imgbox glass" style="border-radius:16px;position:relative;">
+        <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;">
+          <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+        </video>
+        <div class="vid-frame"></div>
+        <div class="vid-play" style="width:44px;height:44px;"><i class="fas fa-play" style="font-size:11px;"></i></div>
+        <div class="fbadge" style="bottom:10px;left:10px;"><i class="fas fa-music" style="color:#D4AF37;font-size:8px;"></i> Jazz & Cognac Lounge</div>
+      </div>
+    </div>
+
+    <!-- LUXURY DIVIDER -->
+    <div class="lux-div">✦ THE MARTELL MASON EXPERIENCE ✦</div>
+
+    <!-- FACTS GRID -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+      <div class="glass" style="border-radius:14px;padding:20px;text-align:center;">
+        <i class="fas fa-champagne-glasses" style="color:#D4AF37;font-size:22px;margin-bottom:10px;display:block;"></i>
+        <p class="gt" style="font-size:26px;font-weight:700;font-family:'Cormorant Garamond',serif;">300+</p>
+        <p style="font-size:9px;letter-spacing:0.2em;color:rgba(255,255,255,0.4);margin-top:4px;">MAGNUMS POURED</p>
+      </div>
+      <div class="glass" style="border-radius:14px;padding:20px;text-align:center;">
+        <i class="fas fa-car-side" style="color:#D4AF37;font-size:22px;margin-bottom:10px;display:block;"></i>
+        <p class="gt" style="font-size:26px;font-weight:700;font-family:'Cormorant Garamond',serif;">50+</p>
+        <p style="font-size:9px;letter-spacing:0.2em;color:rgba(255,255,255,0.4);margin-top:4px;">EXOTIC VEHICLES</p>
+      </div>
+      <div class="glass" style="border-radius:14px;padding:20px;text-align:center;">
+        <i class="fas fa-crown" style="color:#D4AF37;font-size:22px;margin-bottom:10px;display:block;"></i>
+        <p class="gt" style="font-size:26px;font-weight:700;font-family:'Cormorant Garamond',serif;">VIP</p>
+        <p style="font-size:9px;letter-spacing:0.2em;color:rgba(255,255,255,0.4);margin-top:4px;">COLLECTORS CIRCLE</p>
+      </div>
+      <div class="glass" style="border-radius:14px;padding:20px;text-align:center;">
+        <i class="fas fa-gem" style="color:#D4AF37;font-size:22px;margin-bottom:10px;display:block;"></i>
+        <p class="gt" style="font-size:26px;font-weight:700;font-family:'Cormorant Garamond',serif;">LIVE</p>
+        <p style="font-size:9px;letter-spacing:0.2em;color:rgba(255,255,255,0.4);margin-top:4px;">HAUTE COUTURE</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!--  SLIDE 3 · PRESTIGE MOTORS & HAUTE COUTURE   -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="slide bg3" id="slide3">
+  <div style="max-width:1360px;margin:0 auto;padding:80px 48px 60px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:28px;position:relative;">
+    <div class="secnum">03</div>
+
+    <!-- HEADER -->
+    <div style="border-bottom:1px solid rgba(212,175,55,0.12);padding-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="eyebrow" style="margin-bottom:10px;">Automotive Art · Concours d'Élégance</div>
+        <h2 class="fs" style="font-size:clamp(32px,4.5vw,60px);font-weight:700;line-height:1.05;">
+          Where horsepower meets<br>
+          <span class="gt">haute couture</span>
+        </h2>
+      </div>
+      <i class="fas fa-car-side" style="font-size:40px;color:rgba(212,175,55,0.15);"></i>
+    </div>
+
+    <!-- MAIN CONTENT: video + stack -->
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px;height:380px;">
+      <!-- VIDEO: car parade -->
+      <div class="imgbox glass animate-border" style="border-radius:20px;height:100%;">
+        <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;">
+          <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+        </video>
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(2,13,26,0.85) 0%,transparent 60%);z-index:3;"></div>
+        <div class="vid-play" style="z-index:4;"></div>
+        <div style="position:absolute;bottom:16px;left:16px;right:16px;z-index:4;">
+          <div class="fbadge" style="position:static;display:inline-flex;gap:8px;margin-bottom:8px;">
+            <i class="fas fa-video" style="color:#D4AF37;font-size:8px;"></i> Supercar Parade · LIVE
+          </div>
+          <p style="font-size:10px;color:rgba(255,255,255,0.6);letter-spacing:0.05em;">Ferrari SF90 · Lamborghini Revuelto · Rolls-Royce Spectre · McLaren 750S</p>
+        </div>
+      </div>
+
+      <!-- RIGHT STACK -->
+      <div style="display:flex;flex-direction:column;gap:12px;height:100%;">
+        <div class="imgbox glass" style="border-radius:14px;flex:1;">
+          <img src="https://placehold.co/700x300/071828/D4AF37?text=ROLLS-ROYCE+BLACK+BADGE+PHANTOM" alt="Rolls Royce" style="width:100%;height:100%;object-fit:cover;">
+          <div class="hlabel"><i class="fas fa-car" style="color:#D4AF37;font-size:9px;"></i> Black Badge Phantom · Bespoke</div>
+        </div>
+        <div class="imgbox glass" style="border-radius:14px;flex:1;">
+          <img src="https://placehold.co/700x300/071828/D4AF37?text=LAMBORGHINI+REVUELTO+GOLD" alt="Lamborghini">
+          <div class="hlabel"><i class="fas fa-car" style="color:#D4AF37;font-size:9px;"></i> Lamborghini Revuelto · Ad Personam</div>
+        </div>
+        <div class="imgbox glass" style="border-radius:14px;flex:1;">
+          <img src="https://placehold.co/700x300/071828/D4AF37?text=MERCEDES+MAYBACH+NIGHT+EDITION" alt="Maybach">
+          <div class="hlabel"><i class="fas fa-car" style="color:#D4AF37;font-size:9px;"></i> Maybach S680 · Night Edition</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASHION RUNWAY -->
+    <div>
+      <div class="lux-div" style="margin-bottom:16px;">✦ HAUTE COUTURE · RED CARPET MOMENTS ✦</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;height:150px;">
+        <div class="imgbox glass" style="border-radius:12px;">
+          <img src="https://placehold.co/400x300/071828/D4AF37?text=COUTURE%0AGOWN" alt="Gown">
+          <div class="hlabel" style="font-size:8px;">Couture Gown</div>
+        </div>
+        <div class="imgbox glass" style="border-radius:12px;">
+          <img src="https://placehold.co/400x300/071828/D4AF37?text=DIAMOND%0ANECKLACE" alt="Diamonds">
+          <div class="hlabel" style="font-size:8px;">Diamond Parure</div>
+        </div>
+        <div class="imgbox glass" style="border-radius:12px;">
+          <img src="https://placehold.co/400x300/071828/D4AF37?text=PATEK+PHILIPPE%0ANAUTILUS" alt="Watch">
+          <div class="hlabel" style="font-size:8px;">Patek Nautilus</div>
+        </div>
+        <div class="imgbox glass" style="border-radius:12px;">
+          <img src="https://placehold.co/400x300/071828/D4AF37?text=RED+CARPET%0AGLAMOUR" alt="Red Carpet">
+          <div class="hlabel" style="font-size:8px;">Red Carpet</div>
+        </div>
+        <div class="imgbox glass" style="border-radius:12px;">
+          <img src="https://placehold.co/400x300/071828/D4AF37?text=BESPOKE%0ACUFFLINKS" alt="Cufflinks">
+          <div class="hlabel" style="font-size:8px;">Bespoke Couture</div>
+        </div>
+      </div>
+    </div>
+
+    <p style="text-align:center;font-size:9px;letter-spacing:0.25em;color:rgba(255,255,255,0.25);">THE MARTELL MASON CONCOURS D'ÉLÉGANCE · CURATED FOR COLLECTORS & CONNOISSEURS</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!--  SLIDE 4 · GRAND FINALE & AFTERMOVIE         -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="slide bg4" id="slide4">
+  <div style="max-width:1360px;margin:0 auto;padding:80px 48px 60px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:28px;position:relative;">
+    <div class="secnum">04</div>
+
+    <!-- HEADER -->
+    <div style="text-align:center;">
+      <div style="display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(212,175,55,0.3);border-radius:100px;padding:8px 22px;font-size:9px;letter-spacing:0.3em;color:#D4AF37;margin-bottom:18px;backdrop-filter:blur(10px);">
+        <i class="fas fa-film"></i> THE GRAND FINALE · MARTELL MASON MMXXIV <i class="fas fa-film"></i>
+      </div>
+      <h2 class="fs gt" style="font-size:clamp(40px,6vw,80px);font-weight:700;line-height:1;">
+        Aftermovie <span style="color:rgba(255,255,255,0.3);">|</span> Photo Chronicle
+      </h2>
+      <div class="divider" style="max-width:320px;margin:20px auto;"></div>
+    </div>
+
+    <!-- HERO VIDEO -->
+    <div class="imgbox glass animate-border" style="border-radius:24px;height:380px;">
+      <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;">
+        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+      </video>
+      <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(18,85,160,0.15) 0%,transparent 50%),linear-gradient(to top,rgba(2,13,26,0.9) 0%,rgba(2,13,26,0.2) 50%,transparent 100%);z-index:3;"></div>
+      <div class="vid-play" style="width:72px;height:72px;z-index:5;"><i class="fas fa-play" style="font-size:18px;"></i></div>
+      <div style="position:absolute;bottom:24px;left:28px;right:28px;z-index:4;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <div class="statpill"><i class="fas fa-champagne-glasses"></i>2,000+ Guests</div>
+          <div class="statpill"><i class="fas fa-music"></i>8 Headline Acts</div>
+          <div class="statpill"><i class="fas fa-car"></i>50+ Exotic Cars</div>
+          <div class="statpill"><i class="fas fa-fire"></i>Grand Fireworks Finale</div>
+        </div>
+        <p class="fs" style="font-size:clamp(14px,2vw,20px);color:rgba(255,255,255,0.85);font-style:italic;max-width:700px;line-height:1.5;">
+          "An evening of legacy — where Martell cognac flowed like liquid gold, champagne towers reached the heavens, and the elite gathered under the African stars."
+        </p>
+      </div>
+    </div>
+
+    <!-- FINALE GALLERY -->
+    <div style="display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:14px;height:180px;">
+      <div class="imgbox glass" style="border-radius:16px;">
+        <img src="https://placehold.co/600x400/071828/D4AF37?text=AFTERPARTY%0AGLAMOUR" alt="Afterparty">
+        <div class="hlabel">Afterdark Glamour</div>
+        <div class="fbadge" style="top:10px;left:10px;">✦ Exclusive</div>
+      </div>
+      <div class="imgbox glass" style="border-radius:16px;">
+        <img src="https://placehold.co/700x500/071828/D4AF37?text=MARTELL+XO%0ACOGNAC+CEREMONY" alt="Ceremony">
+        <div class="hlabel">Martell XO Ritual</div>
+      </div>
+      <div class="imgbox glass" style="border-radius:16px;">
+        <img src="https://placehold.co/600x400/071828/D4AF37?text=FIREWORKS%0AGrand+Finale" alt="Fireworks">
+        <div class="hlabel">Grand Finale Fireworks</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;">
+      <a href="#" class="btn-gold">
+        <i class="fas fa-archive" style="font-size:11px;"></i>
+        VIEW FULL ARCHIVE
+        <i class="fas fa-arrow-right" style="font-size:11px;"></i>
+      </a>
+      <div class="lux-div" style="max-width:500px;">© MARTELL MASON ESTATE · MMXXIV</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!--  NAVIGATION                                   -->
+<!-- ══════════════════════════════════════════════ -->
+
+<!-- NAV DOTS -->
+<div style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:200;display:flex;gap:8px;align-items:center;background:rgba(2,13,26,0.6);backdrop-filter:blur(16px);border:1px solid rgba(212,175,55,0.15);border-radius:100px;padding:10px 20px;">
+  <div id="dots"></div>
+</div>
+
+<!-- NAV ARROWS -->
+<div style="position:fixed;bottom:22px;right:28px;z-index:200;display:flex;gap:8px;">
+  <button id="prev" style="width:38px;height:38px;border-radius:50%;background:rgba(2,13,26,0.7);backdrop-filter:blur(12px);border:1px solid rgba(212,175,55,0.3);color:#D4AF37;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:all 0.3s;">
+    <i class="fas fa-chevron-left"></i>
+  </button>
+  <button id="next" style="width:38px;height:38px;border-radius:50%;background:rgba(2,13,26,0.7);backdrop-filter:blur(12px);border:1px solid rgba(212,175,55,0.3);color:#D4AF37;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:all 0.3s;">
+    <i class="fas fa-chevron-right"></i>
+  </button>
+</div>
+
+<!-- SLIDE COUNTER (mobile) -->
+<div style="position:fixed;bottom:28px;left:28px;z-index:200;font-size:9px;letter-spacing:0.3em;color:rgba(255,255,255,0.25);" id="mobCounter">01 / 04</div>
+
+<style>
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+#prev:hover, #next:hover { background:rgba(212,175,55,0.15); border-color:rgba(212,175,55,0.7); box-shadow:0 0 20px rgba(212,175,55,0.2); }
+</style>
+
+<script>
+// ── STARFIELD ──
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  initStars();
+}
+
+function initStars() {
+  stars = [];
+  const count = Math.floor((canvas.width * canvas.height) / 3000);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.2 + 0.2,
+      alpha: Math.random(),
+      speed: Math.random() * 0.003 + 0.001,
+      drift: (Math.random() - 0.5) * 0.08,
+      pulse: Math.random() * Math.PI * 2,
+      gold: Math.random() > 0.92
+    });
+  }
+}
+
+function drawStars(t) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.pulse += s.speed;
+    s.x += s.drift * 0.1;
+    const a = (Math.sin(s.pulse) * 0.4 + 0.6) * s.alpha;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = s.gold ? `rgba(212,175,55,${a})` : `rgba(200,220,255,${a * 0.5})`;
+    ctx.fill();
+    if (s.x < 0) s.x = canvas.width;
+    if (s.x > canvas.width) s.x = 0;
+  });
+  requestAnimationFrame(drawStars);
+}
+
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(drawStars);
+
+// ── SLIDE ENGINE ──
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+const counterEl = document.getElementById('slideCounter');
+const mobCounterEl = document.getElementById('mobCounter');
+const pbar = document.getElementById('pbar');
+
+// build dots
+const dotEls = [];
+const dotWrap = document.createElement('div');
+dotWrap.style.cssText = 'display:flex;gap:8px;align-items:center;';
+for (let i = 0; i < total; i++) {
+  const d = document.createElement('div');
+  d.className = 'navdot';
+  d.addEventListener('click', () => go(i));
+  dotWrap.appendChild(d);
+  dotEls.push(d);
+}
+dotsEl.appendChild(dotWrap);
+
+function go(idx) {
+  slides[cur].classList.remove('active');
+  cur = ((idx % total) + total) % total;
+  slides[cur].classList.add('active');
+  // update dots
+  dotEls.forEach((d, i) => { d.classList.toggle('on', i === cur); });
+  // counter
+  const label = `${String(cur+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;
+  counterEl.textContent = label;
+  mobCounterEl.textContent = label;
+  // progress
+  pbar.style.width = `${((cur+1)/total)*100}%`;
+  // scroll to top of slide
+  slides[cur].scrollTop = 0;
+}
+
+go(0);
+
+document.getElementById('next').addEventListener('click', () => go(cur + 1));
+document.getElementById('prev').addEventListener('click', () => go(cur - 1));
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(cur + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(cur - 1);
+});
+
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.changedTouches[0].screenX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const diff = tx - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 50) diff > 0 ? go(cur + 1) : go(cur - 1);
+}, { passive: true });
+
+// ── GOLD PARTICLE EMITTER ──
+function spawnParticle() {
+  const p = document.createElement('div');
+  const size = Math.random() * 3 + 1;
+  const gold = Math.random() > 0.5;
+  p.style.cssText = `
+    position:fixed; pointer-events:none; z-index:3;
+    width:${size}px; height:${size}px; border-radius:50%;
+    background:${gold ? '#D4AF37' : '#1255A0'};
+    left:${Math.random()*100}vw; bottom:-10px;
+    opacity:${Math.random() * 0.5 + 0.3};
+    animation: floatUp ${Math.random()*6+5}s linear forwards;
+  `;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 11000);
+}
+setInterval(spawnParticle, 800);
+
+// ensure all videos play
+document.querySelectorAll('video').forEach(v => v.play().catch(() => {}));
+</script>
+</body>
+</html>

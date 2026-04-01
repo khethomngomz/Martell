@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Martell Mason · Legacy of Prestige | The Cognac Archives</title>
+  <!-- Tailwind CSS + Font Awesome + Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Montserrat:wght@100;200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Custom overrides to complement Tailwind + luxury aesthetic */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #0A1928; /* deep navy base */
+      overflow: hidden;
+    }
+    /* custom gold gradient utilities */
+    .gold-text {
+      background: linear-gradient(135deg, #F5E7B2 0%, #D4AF37 50%, #B47C2E 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .gold-border {
+      border-image: linear-gradient(135deg, #D4AF37, #F5E7B2, #B47C2E) 1;
+      border-image-slice: 1;
+    }
+    .gold-glow {
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.2), 0 0 5px rgba(212, 175, 55, 0.3);
+    }
+    .glass-card {
+      background: rgba(10, 25, 40, 0.45);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      transition: all 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+    .glass-card:hover {
+      border-color: rgba(212, 175, 55, 0.7);
+      background: rgba(10, 25, 40, 0.65);
+      transform: translateY(-6px);
+      box-shadow: 0 25px 40px -15px rgba(0,0,0,0.5), 0 0 0 1px rgba(212, 175, 55, 0.2);
+    }
+    /* custom slide transitions */
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s ease;
+      transform: scale(0.98);
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: #D4AF37 #0A1928;
+    }
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      z-index: 10;
+    }
+    .slide::-webkit-scrollbar {
+      width: 4px;
+    }
+    .slide::-webkit-scrollbar-track {
+      background: #0A1928;
+    }
+    .slide::-webkit-scrollbar-thumb {
+      background: #D4AF37;
+      border-radius: 10px;
+    }
+    /* corner ornaments */
+    .corner-bracket {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-color: rgba(212, 175, 55, 0.4);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .corner-tl { top: 24px; left: 24px; border-width: 1px 0 0 1px; }
+    .corner-tr { top: 24px; right: 24px; border-width: 1px 1px 0 0; }
+    .corner-bl { bottom: 24px; left: 24px; border-width: 0 0 1px 1px; }
+    .corner-br { bottom: 24px; right: 24px; border-width: 0 1px 1px 0; }
+    /* animated grain overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      opacity: 0.4;
+      mix-blend-mode: overlay;
+    }
+    /* gold shimmer animation */
+    @keyframes shimmer {
+      0% { transform: translateX(-100%) skewX(-15deg); opacity: 0; }
+      100% { transform: translateX(200%) skewX(-15deg); opacity: 0.3; }
+    }
+    .shimmer-effect {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-effect::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(115deg, transparent, rgba(212,175,55,0.12), transparent);
+      transform: translateX(-100%);
+      animation: shimmer 5s infinite;
+      pointer-events: none;
+    }
+    /* custom gallery hover zoom */
+    .gallery-item {
+      transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1), filter 0.4s;
+    }
+    .gallery-item:hover {
+      transform: scale(1.02);
+      filter: brightness(1.05) contrast(1.02);
+      z-index: 5;
+    }
+    /* video container overlay */
+    .video-play-overlay {
+      background: rgba(10, 25, 40, 0.5);
+      backdrop-filter: blur(3px);
+      transition: all 0.4s;
+    }
+    /* progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #D4AF37, #F5E7B2, #D4AF37);
+      width: 0%;
+      z-index: 1000;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 6px rgba(212,175,55,0.6);
+    }
+    /* custom typography */
+    .font-serif-lux {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .badge-gold {
+      background: linear-gradient(135deg, #D4AF37, #B47C2E);
+      color: #0A1928;
+    }
+  </style>
+</head>
+<body class="bg-[#0A1928] text-white overflow-hidden">
+
+  <!-- Progress bar -->
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="grain-overlay"></div>
+
+  <!-- Corner ornaments (luxury brackets) -->
+  <div class="corner-bracket corner-tl"></div>
+  <div class="corner-bracket corner-tr"></div>
+  <div class="corner-bracket corner-bl"></div>
+  <div class="corner-bracket corner-br"></div>
+
+  <!-- Logo & brand mark -->
+  <div class="fixed top-6 left-6 z-50 flex items-center gap-2">
+    <i class="fas fa-crown text-[#D4AF37] text-sm"></i>
+    <span class="text-[11px] tracking-[0.3em] uppercase font-light text-white/70 font-montserrat">Martell Mason · L'Archives</span>
+  </div>
+  <div class="fixed top-6 right-6 z-50 text-right">
+    <div class="text-[10px] tracking-[0.3em] text-white/40 font-montserrat" id="slideCounter">01 / 04</div>
+  </div>
+
+  <!-- MAIN DECK -->
+  <div class="relative w-full h-screen overflow-hidden" id="deck">
+    
+    <!-- ========= SLIDE 1 : GOLDEN LEGACY (CINEMATIC INTRO + GALLERY MOSAIC) ========= -->
+    <div class="slide active" id="slide1">
+      <div class="absolute inset-0 bg-gradient-to-br from-[#071520] via-[#0A1C2A] to-[#021016]"></div>
+      <!-- abstract gold particles -->
+      <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 40%, rgba(212,175,55,0.1) 1px, transparent 1px); background-size: 40px 40px;"></div>
+      
+      <div class="relative z-10 max-w-[1400px] mx-auto px-5 md:px-8 py-12 md:py-16 min-h-screen flex flex-col justify-center">
+        <!-- header section -->
+        <div class="text-center mb-10 md:mb-14 animate-fadeInUp">
+          <div class="inline-flex items-center gap-3 bg-white/5 backdrop-blur-sm px-5 py-2 rounded-full border border-[#D4AF37]/30 mb-4">
+            <i class="fas fa-champagne-glasses text-[#D4AF37] text-xs"></i>
+            <span class="text-[10px] tracking-[0.3em] uppercase text-white/70">The Cognac Archives · MMXXIV</span>
+          </div>
+          <h1 class="font-serif-lux text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight">
+            <span class="gold-text">MARTELL MASON</span><br>
+            <span class="text-white/90 text-3xl md:text-5xl italic font-light">legacy of opulence</span>
+          </h1>
+          <div class="w-20 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent mx-auto mt-6 mb-4"></div>
+          <p class="text-white/50 text-sm tracking-wider max-w-xl mx-auto">A gallery of prestige · Champagne showers · Cognac nights · Bespoke automotive art</p>
+        </div>
+
+        <!-- DYNAMIC GALLERY GRID: 5 images + 1 video (past event showcase) -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 auto-rows-[200px] md:auto-rows-[240px]">
+          <!-- Item 1: large portrait (cognac moment) -->
+          <div class="md:col-span-2 md:row-span-2 relative overflow-hidden rounded-xl glass-card shimmer-effect gallery-item">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0A1928] via-transparent to-transparent z-10 opacity-60"></div>
+            <img src="https://placehold.co/800x1000/1E2A3A/D4AF37?text=COGNAC+CELLAR" class="w-full h-full object-cover" alt="Martell Mason Cognac Tasting">
+            <div class="absolute bottom-4 left-4 z-20 flex items-center gap-2">
+              <span class="bg-black/40 backdrop-blur-md text-[10px] px-3 py-1 rounded-full border border-[#D4AF37]/40"><i class="fas fa-wine-bottle mr-1 text-[#D4AF37]"></i> Rare Cask Selection</span>
+            </div>
+          </div>
+          <!-- Item 2: luxury car moment -->
+          <div class="relative overflow-hidden rounded-xl glass-card gallery-item">
+            <img src="https://placehold.co/600x400/1E2A3A/D4AF37?text=LAMBORGHINI+URUS" class="w-full h-full object-cover" alt="Luxury Supercar">
+            <div class="absolute bottom-2 left-2 bg-black/40 backdrop-blur-sm px-2 py-1 rounded text-[9px] font-mono"><i class="fas fa-car text-[#D4AF37]"></i> Bespoke Motors</div>
+          </div>
+          <!-- Item 3: champagne tower -->
+          <div class="relative overflow-hidden rounded-xl glass-card gallery-item">
+            <img src="https://placehold.co/600x400/1E2A3A/D4AF37?text=CHAMPAGNE+TOWER" class="w-full h-full object-cover" alt="Champagne Pyramid">
+            <div class="absolute bottom-2 left-2 bg-black/40 backdrop-blur-sm px-2 py-1 rounded text-[9px]"><i class="fas fa-glass-cheers text-[#D4AF37]"></i> Dom Pérignon</div>
+          </div>
+          <!-- Item 4: live jazz performance -->
+          <div class="relative overflow-hidden rounded-xl glass-card gallery-item">
+            <img src="https://placehold.co/600x400/1E2A3A/D4AF37?text=JAZZ+QUARTET" class="w-full h-full object-cover" alt="Live Jazz Ensemble">
+          </div>
+          <!-- Item 5: VIP red carpet -->
+          <div class="relative overflow-hidden rounded-xl glass-card gallery-item md:col-span-1">
+            <img src="https://placehold.co/600x500/1E2A3A/D4AF37?text=RED+CARPET+MOMENT" class="w-full h-full object-cover" alt="Red Carpet Elegance">
+          </div>
+          <!-- Item 6: VIDEO HIGHLIGHT (past event reel) -->
+          <div class="md:col-span-2 relative overflow-hidden rounded-xl glass-card gallery-item group">
+            <video class="w-full h-full object-cover" autoplay muted loop playsinline>
+              <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+              <!-- Fallback image if video fails -->
+              <img src="https://placehold.co/800x500/1E2A3A/D4AF37?text=MARTELL+HIGHLIGHT+REEL" class="w-full h-full object-cover">
+            </video>
+            <div class="absolute inset-0 video-play-overlay group-hover:bg-transparent transition-all duration-500 flex items-center justify-center">
+              <div class="w-12 h-12 rounded-full border border-[#D4AF37] bg-black/30 backdrop-blur flex items-center justify-center">
+                <i class="fas fa-play text-[#D4AF37] text-sm ml-0.5"></i>
+              </div>
+            </div>
+            <div class="absolute bottom-3 left-3 z-20 bg-black/50 backdrop-blur-md px-3 py-1 rounded-full text-[10px] tracking-wider">✦ PAST EVENT HIGHLIGHTS ✦</div>
+          </div>
+        </div>
+
+        <div class="text-center mt-10">
+          <div class="inline-flex items-center gap-2 text-[11px] text-white/40 tracking-wider">
+            <i class="fas fa-chevron-down text-[#D4AF37] text-xs animate-bounce"></i>
+            <span>swipe or arrow keys · journey through prestige</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========= SLIDE 2 : COGNAC & CHAMPAGNE OPULENCE (GALLERY OF INDULGENCE) ========= -->
+    <div class="slide" id="slide2">
+      <div class="absolute inset-0 bg-gradient-to-tr from-[#041016] via-[#0F2538] to-[#030B12]"></div>
+      <div class="relative z-10 max-w-[1400px] mx-auto px-5 md:px-8 py-12 md:py-16 min-h-screen flex flex-col justify-center">
+        <div class="mb-8 flex justify-between items-end flex-wrap gap-3">
+          <div>
+            <div class="eyebrow flex items-center gap-2 mb-2"><span class="w-8 h-[1px] bg-[#D4AF37]"></span><span class="text-[11px] tracking-[0.3em] text-[#D4AF37]">THE POUR · SAVOIR-FAIRE</span></div>
+            <h2 class="font-serif-lux text-4xl md:text-5xl font-semibold">Cognac rituals <br><span class="text-white/60 text-2xl md:text-3xl">& champagne decadence</span></h2>
+          </div>
+          <div class="bg-white/5 backdrop-blur px-4 py-2 rounded-full border border-[#D4AF37]/20">
+            <i class="fas fa-crown text-[#D4AF37] mr-2"></i><span class="text-xs tracking-wider">Martell Mason Signature</span>
+          </div>
+        </div>
+
+        <!-- creative gallery: asymmetrical masonry style using grid -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 auto-rows-min">
+          <!-- big champagne moment -->
+          <div class="md:col-span-7 row-span-2 relative rounded-2xl overflow-hidden glass-card group gallery-item">
+            <img src="https://placehold.co/900x700/1E2A3A/D4AF37?text=CHAMPAGNE+PYRAMID+&+CAVIAR" class="w-full h-full object-cover min-h-[320px] md:min-h-[380px]" alt="Champagne Pyramid">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+            <div class="absolute bottom-5 left-5 right-5 z-20">
+              <div class="flex items-center gap-2"><i class="fas fa-glass-cheers text-[#D4AF37] text-xl"></i><span class="text-white font-serif text-lg">Armand de Brignac & Louis Roederer</span></div>
+              <p class="text-white/70 text-xs mt-1">Cristal magnum shower · curated by Michelin sommeliers</p>
+            </div>
+          </div>
+          <!-- vertical cognac tasting -->
+          <div class="md:col-span-5 relative rounded-2xl overflow-hidden glass-card gallery-item h-[280px] md:h-auto">
+            <img src="https://placehold.co/600x700/1E2A3A/D4AF37?text=MARTELL+XO+&+RARE+CASK" class="w-full h-full object-cover" alt="Cognac Tasting">
+            <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur px-3 py-1 rounded-full text-[10px]"><i class="fas fa-wine-glass-alt text-[#D4AF37]"></i> XO · Hors d'Âge</div>
+          </div>
+          <!-- gold ice luge moment -->
+          <div class="md:col-span-5 relative rounded-2xl overflow-hidden glass-card gallery-item">
+            <img src="https://placehold.co/600x400/1E2A3A/D4AF37?text=ICE+LUGE+GOLD+INFUSION" class="w-full h-full object-cover h-[220px]" alt="Ice Luge">
+            <div class="absolute top-2 right-2 bg-black/40 rounded-full p-1 px-2 text-[9px]">liquid gold</div>
+          </div>
+          <!-- live performance with cognac lounge -->
+          <div class="md:col-span-7 relative rounded-2xl overflow-hidden glass-card gallery-item">
+            <video class="w-full h-full object-cover h-[240px]" autoplay muted loop playsinline>
+              <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition">
+              <i class="fas fa-music text-[#D4AF37] text-2xl opacity-70"></i>
+            </div>
+            <div class="absolute bottom-2 left-2 bg-black/60 backdrop-blur px-2 py-0.5 rounded text-[8px]">Jazz & Soul · Martell Lounge</div>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+          <div class="flex items-center gap-2 border-l-2 border-[#D4AF37]/40 pl-3"><i class="fas fa-champagne-glasses text-[#D4AF37]"></i><span class="text-[11px]">300+ Magnums served</span></div>
+          <div class="flex items-center gap-2 border-l-2 border-[#D4AF37]/40 pl-3"><i class="fas fa-car-side text-[#D4AF37]"></i><span class="text-[11px]">Hypercar showcase</span></div>
+          <div class="flex items-center gap-2 border-l-2 border-[#D4AF37]/40 pl-3"><i class="fas fa-crown text-[#D4AF37]"></i><span class="text-[11px]">VIP collectors club</span></div>
+          <div class="flex items-center gap-2 border-l-2 border-[#D4AF37]/40 pl-3"><i class="fas fa-gem text-[#D4AF37]"></i><span class="text-[11px]">Haute couture runway</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========= SLIDE 3 : PRESTIGE MOTORS & HIGH SOCIETY (AUTOMOTIVE + FASHION GALLERY) ========= -->
+    <div class="slide" id="slide3">
+      <div class="absolute inset-0 bg-gradient-to-b from-[#071826] to-[#030D15]"></div>
+      <div class="relative z-10 max-w-[1400px] mx-auto px-5 md:px-8 py-12 md:py-16 min-h-screen flex flex-col">
+        <div class="flex flex-wrap justify-between items-end mb-8 border-b border-white/10 pb-4">
+          <div>
+            <span class="text-[#D4AF37] text-xs tracking-[0.3em]">AUTOMOTIVE ART · COUTURE</span>
+            <h2 class="font-serif-lux text-4xl md:text-5xl font-bold mt-1">Where horsepower <br>meets <span class="gold-text">haute couture</span></h2>
+          </div>
+          <i class="fas fa-car-side text-3xl text-[#D4AF37]/40"></i>
+        </div>
+        
+        <!-- Gallery grid with video + images (past event luxury car parade) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 flex-1">
+          <!-- left large column with video (supercar parade) -->
+          <div class="md:col-span-2 rounded-2xl overflow-hidden glass-card group relative h-[340px] md:h-auto gallery-item">
+            <video class="w-full h-full object-cover" autoplay muted loop playsinline>
+              <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+            <div class="absolute bottom-4 left-4 z-10">
+              <span class="bg-black/50 backdrop-blur-md px-4 py-1 rounded-full text-[10px] tracking-wider"><i class="fas fa-video text-[#D4AF37]"></i> Ferrari SF90 · Lamborghini Revuelto · Rolls Royce Spectre</span>
+            </div>
+            <div class="absolute top-4 right-4 w-10 h-10 rounded-full border border-[#D4AF37] flex items-center justify-center bg-black/30"><i class="fas fa-play text-[#D4AF37] text-xs"></i></div>
+          </div>
+          <!-- right stack of images -->
+          <div class="flex flex-col gap-4">
+            <div class="rounded-xl overflow-hidden glass-card gallery-item h-44">
+              <img src="https://placehold.co/600x400/1E2A3A/D4AF37?text=ROLLS+ROYCE+BLACK+BADGE" class="w-full h-full object-cover" alt="Rolls Royce">
+              <div class="relative bottom-10 left-2 text-[9px] font-mono text-white/80">✦ Black Badge Phantom</div>
+            </div>
+            <div class="rounded-xl overflow-hidden glass-card gallery-item h-44">
+              <img src="https://placehold.co/600x400/1E2A3A/D4AF37?text=PORSCHE+911+TURBO+S" class="w-full h-full object-cover" alt="Porsche 911">
+            </div>
+            <div class="rounded-xl overflow-hidden glass-card gallery-item h-44">
+              <img src="https://placehold.co/600x400/1E2A3A/D4AF37?text=MERCEDES+MAYBACH+EXCLUSIVE" class="w-full h-full object-cover" alt="Maybach">
+            </div>
+          </div>
+        </div>
+
+        <!-- fashion runway moment (image row) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+          <div class="relative rounded-xl overflow-hidden h-32 glass-card gallery-item">
+            <img src="https://placehold.co/400x300/1E2A3A/D4AF37?text=COUTURE+GOWN" class="w-full h-full object-cover">
+            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black p-1 text-center text-[8px] tracking-wider">Haute Couture</div>
+          </div>
+          <div class="relative rounded-xl overflow-hidden h-32 glass-card gallery-item">
+            <img src="https://placehold.co/400x300/1E2A3A/D4AF37?text=DIAMOND+NECKLACE" class="w-full h-full object-cover">
+          </div>
+          <div class="relative rounded-xl overflow-hidden h-32 glass-card gallery-item">
+            <img src="https://placehold.co/400x300/1E2A3A/D4AF37?text=WATCH+COLLECTION" class="w-full h-full object-cover">
+          </div>
+          <div class="relative rounded-xl overflow-hidden h-32 glass-card gallery-item">
+            <img src="https://placehold.co/400x300/1E2A3A/D4AF37?text=VIP+RED+CARPET" class="w-full h-full object-cover">
+          </div>
+        </div>
+        <p class="text-center text-[10px] text-white/40 mt-6 tracking-wider">The Martell Mason Concours d'Elegance · curated for collectors & connoisseurs</p>
+      </div>
+    </div>
+
+    <!-- ========= SLIDE 4 : GRAND FINALE (EVENT AFTERMOVIE + PHOTO ALBUM) ========= -->
+    <div class="slide" id="slide4">
+      <div class="absolute inset-0 bg-[#030C14]"></div>
+      <div class="absolute inset-0 opacity-20" style="background: radial-gradient(ellipse at 50% 30%, rgba(212,175,55,0.15) 0%, transparent 70%);"></div>
+      <div class="relative z-10 max-w-[1400px] mx-auto px-5 md:px-8 py-12 md:py-16 min-h-screen flex flex-col justify-center">
+        <div class="text-center mb-8">
+          <div class="inline-block px-4 py-1 rounded-full border border-[#D4AF37]/40 text-[#D4AF37] text-[10px] tracking-[0.2em] mb-3"><i class="fas fa-film mr-1"></i> THE GRAND FINALE · MARTELL MASON MMXXIV</div>
+          <h2 class="font-serif-lux text-5xl md:text-7xl font-bold gold-text">Aftermovie <span class="text-white">|</span> Photo Chronicle</h2>
+          <div class="w-24 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent mx-auto my-5"></div>
+        </div>
+        
+        <!-- hero video (cinematic recap) -->
+        <div class="rounded-2xl overflow-hidden glass-card shimmer-effect mb-8 relative group h-[340px] md:h-[460px]">
+          <video class="w-full h-full object-cover" autoplay muted loop playsinline>
+            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+          </video>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-6 left-6 right-6">
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="bg-[#D4AF37]/20 backdrop-blur-md px-4 py-1 rounded-full text-xs"><i class="fas fa-champagne-glasses"></i> 2000+ guests</span>
+              <span class="bg-[#D4AF37]/20 backdrop-blur-md px-4 py-1 rounded-full text-xs"><i class="fas fa-music"></i> 8 headline acts</span>
+              <span class="bg-[#D4AF37]/20 backdrop-blur-md px-4 py-1 rounded-full text-xs"><i class="fas fa-car"></i> 50+ exotic cars</span>
+            </div>
+            <p class="text-white/80 text-sm md:text-base mt-3 font-serif max-w-2xl">An evening of legacy · where Martell cognac flowed like gold, champagne towers reached the heavens, and the elite gathered under the stars.</p>
+          </div>
+        </div>
+
+        <!-- gallery collage: final memories (3 images) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="rounded-xl overflow-hidden glass-card h-48 gallery-item relative">
+            <img src="https://placehold.co/600x400/1E2A3A/D4AF37?text=AFTERPARTY+GLAMOUR" class="w-full h-full object-cover">
+            <div class="absolute bottom-2 left-2 text-[9px] bg-black/50 px-2 rounded">Afterdark Glam</div>
+          </div>
+          <div class="rounded-xl overflow-hidden glass-card h-48 gallery-item relative">
+            <img src="https://placehold.co/600x400/1E2A3A/D4AF37?text=COGNAC+CEREMONY" class="w-full h-full object-cover">
+            <div class="absolute bottom-2 left-2 text-[9px] bg-black/50 px-2 rounded">Martell XO Ritual</div>
+          </div>
+          <div class="rounded-xl overflow-hidden glass-card h-48 gallery-item relative">
+            <img src="https://placehold.co/600x400/1E2A3A/D4AF37?text=DJ+SET+&+FIREWORKS" class="w-full h-full object-cover">
+            <div class="absolute bottom-2 left-2 text-[9px] bg-black/50 px-2 rounded">Grand Finale Fireworks</div>
+          </div>
+        </div>
+
+        <div class="mt-8 text-center">
+          <a href="#" class="inline-flex items-center gap-3 border border-[#D4AF37] px-6 py-2 rounded-full text-xs tracking-[0.2em] hover:bg-[#D4AF37]/10 transition-all duration-500"><span>VIEW FULL ARCHIVE</span> <i class="fas fa-arrow-right text-[#D4AF37] text-xs"></i></a>
+          <p class="text-white/30 text-[9px] mt-4">© Martell Mason Estate · Where Prestige Meets Legacy</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Dots + Buttons -->
+  <div class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 flex gap-2 bg-black/30 backdrop-blur-lg px-4 py-2 rounded-full border border-white/10">
+    <div id="dotContainer" class="flex gap-2"></div>
+  </div>
+  <div class="fixed bottom-6 right-6 z-50 flex gap-2">
+    <button id="prevSlide" class="w-9 h-9 rounded-full bg-black/40 backdrop-blur border border-[#D4AF37]/40 text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-all"><i class="fas fa-chevron-left text-xs"></i></button>
+    <button id="nextSlide" class="w-9 h-9 rounded-full bg-black/40 backdrop-blur border border-[#D4AF37]/40 text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-all"><i class="fas fa-chevron-right text-xs"></i></button>
+  </div>
+
+  <script>
+    // Slide Engine
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = 0;
+    const total = slides.length;
+    const dotContainer = document.getElementById('dotContainer');
+    const counterSpan = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+
+    function updateUI() {
+      slides.forEach((s, i) => {
+        s.classList.remove('active');
+        if (i === currentIdx) s.classList.add('active');
+      });
+      // update dots
+      const dots = document.querySelectorAll('.dot-nav');
+      dots.forEach((dot, i) => {
+        if (i === currentIdx) dot.classList.add('bg-[#D4AF37]', 'w-5');
+        else dot.classList.remove('bg-[#D4AF37]', 'w-5');
+      });
+      counterSpan.innerText = `${String(currentIdx+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;
+      progressBar.style.width = `${((currentIdx+1)/total)*100}%`;
+    }
+
+    function goToSlide(idx) {
+      currentIdx = (idx + total) % total;
+      updateUI();
+    }
+
+    // build dots
+    for (let i=0; i<total; i++) {
+      const dot = document.createElement('div');
+      dot.className = `dot-nav w-1.5 h-1.5 rounded-full bg-white/30 transition-all duration-300 cursor-pointer`;
+      if (i === currentIdx) dot.classList.add('bg-[#D4AF37]', 'w-5');
+      dot.addEventListener('click', () => goToSlide(i));
+      dotContainer.appendChild(dot);
+    }
+
+    document.getElementById('nextSlide').addEventListener('click', () => goToSlide(currentIdx+1));
+    document.getElementById('prevSlide').addEventListener('click', () => goToSlide(currentIdx-1));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goToSlide(currentIdx+1);
+      if (e.key === 'ArrowLeft') goToSlide(currentIdx-1);
+    });
+    
+    // touch swipe
+    let touchStart = 0;
+    document.addEventListener('touchstart', (e) => { touchStart = e.changedTouches[0].screenX; });
+    document.addEventListener('touchend', (e) => {
+      let diff = touchStart - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 50) diff > 0 ? goToSlide(currentIdx+1) : goToSlide(currentIdx-1);
+    });
+    
+    updateUI();
+
+    // Autoplay videos where muted
+    document.querySelectorAll('video').forEach(vid => { vid.play().catch(e=>console.log("autoplay blocked", e)); });
+  </script>
+</body>
+</html>
